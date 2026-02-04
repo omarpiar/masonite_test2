@@ -79,52 +79,57 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // ==========================================
-    // Validación del Correo
-    // ==========================================
-    correoInput.addEventListener('input', function() {
-        const valor = this.value;
-        
-        // Debe contener @ y terminar en .com
-        const tieneArroba = valor.includes('@');
-        const terminaEnCom = valor.endsWith('.com');
-        
-        if (valor === '') {
-            mostrarFeedback(correoFeedback, '', 'hide');
-            window.validacionesEstado.correo = false;
-            correoInput.classList.remove('valid', 'invalid');
-        } else if (!tieneArroba && !terminaEnCom) {
-            mostrarFeedback(correoFeedback, '✕ Debe contener @ y terminar en .com', 'error');
-            window.validacionesEstado.correo = false;
-            correoInput.classList.remove('valid');
-            correoInput.classList.add('invalid');
-        } else if (!tieneArroba) {
-            mostrarFeedback(correoFeedback, '✕ Debe contener @', 'error');
-            window.validacionesEstado.correo = false;
-            correoInput.classList.remove('valid');
-            correoInput.classList.add('invalid');
-        } else if (!terminaEnCom) {
-            mostrarFeedback(correoFeedback, '✕ Debe terminar en .com', 'error');
+// Validación del Correo
+// ==========================================
+correoInput.addEventListener('input', function() {
+    const valor = this.value;
+    
+    // Debe contener @ y después del último punto al menos 2 caracteres
+    const tieneArroba = valor.includes('@');
+    
+    // Verificar que después del último punto haya al menos 2 caracteres
+    const ultimoPuntoIndex = valor.lastIndexOf('.');
+    const despuesDelPunto = ultimoPuntoIndex !== -1 ? valor.substring(ultimoPuntoIndex + 1) : '';
+    const dominioValido = despuesDelPunto.length >= 2;
+    
+    if (valor === '') {
+        mostrarFeedback(correoFeedback, '', 'hide');
+        window.validacionesEstado.correo = false;
+        correoInput.classList.remove('valid', 'invalid');
+    } else if (!tieneArroba && !dominioValido) {
+        mostrarFeedback(correoFeedback, '✕ Debe contener @ y tener dominio válido (ej: .com, .pe, .mx)', 'error');
+        window.validacionesEstado.correo = false;
+        correoInput.classList.remove('valid');
+        correoInput.classList.add('invalid');
+    } else if (!tieneArroba) {
+        mostrarFeedback(correoFeedback, '✕ Debe contener @', 'error');
+        window.validacionesEstado.correo = false;
+        correoInput.classList.remove('valid');
+        correoInput.classList.add('invalid');
+    } else if (!dominioValido) {
+        mostrarFeedback(correoFeedback, '✕ Dominio inválido. Ejemplos: .com, .pe, .mx (mínimo 2 letras después del punto)', 'error');
+        window.validacionesEstado.correo = false;
+        correoInput.classList.remove('valid');
+        correoInput.classList.add('invalid');
+    } else {
+        // Validación adicional de formato completo
+        // Acepta: usuario@dominio.com, usuario@sub.dominio.com, usuario@dominio.pe
+        const regexEmail = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?$/;
+        if (!regexEmail.test(valor)) {
+            mostrarFeedback(correoFeedback, '✕ Formato de correo inválido', 'error');
             window.validacionesEstado.correo = false;
             correoInput.classList.remove('valid');
             correoInput.classList.add('invalid');
         } else {
-            // Validación adicional de formato básico
-            const regexEmail = /^[^\s@]+@[^\s@]+\.com$/;
-            if (!regexEmail.test(valor)) {
-                mostrarFeedback(correoFeedback, '✕ Formato de correo inválido', 'error');
-                window.validacionesEstado.correo = false;
-                correoInput.classList.remove('valid');
-                correoInput.classList.add('invalid');
-            } else {
-                mostrarFeedback(correoFeedback, '✓ Correo válido', 'success');
-                window.validacionesEstado.correo = true;
-                correoInput.classList.remove('invalid');
-                correoInput.classList.add('valid');
-            }
+            mostrarFeedback(correoFeedback, '✓ Correo válido', 'success');
+            window.validacionesEstado.correo = true;
+            correoInput.classList.remove('invalid');
+            correoInput.classList.add('valid');
         }
-        
-        dispatchValidacionActualizada();
-    });
+    }
+    
+    dispatchValidacionActualizada();
+});
     
     // ==========================================
     // Validación de Contraseña

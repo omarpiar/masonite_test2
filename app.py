@@ -119,12 +119,12 @@ def registro():
                                  breadcrumbs=breadcrumbs,
                                  recaptcha_site_key=RECAPTCHA_SITE_KEY)
         
-        # Validar formato de correo
-        if not re.match(r'^[^\s@]+@[^\s@]+\.com$', correo):
-            flash('El correo debe tener un formato válido (debe contener @ y terminar en .com)', 'error')
+        # Validar formato de correo - acepta @ y después del último punto mínimo 2 caracteres
+        if not re.match(r'^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$', correo):
+            flash('El correo debe tener un formato válido (debe contener @ y terminar en dominio válido como .com, .pe, .mx - mínimo 2 letras después del punto)', 'error')
             return render_template('registro.html', 
-                                 breadcrumbs=breadcrumbs,
-                                 recaptcha_site_key=RECAPTCHA_SITE_KEY)
+                         breadcrumbs=breadcrumbs,
+                         recaptcha_site_key=RECAPTCHA_SITE_KEY)
         
         # Validar contraseña
         if len(password) < 8 or not re.search(r'[A-Z]', password) or not re.search(r'[a-z]', password) or not re.search(r'\d', password):
